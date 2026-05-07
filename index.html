@@ -1,127 +1,276 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>KEPO BGSD</title>
+
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-html,body { width:100%; height:100%; overflow:hidden; }
-body { display:flex; align-items:center; justify-content:center; }
-canvas#bg { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
-
-.container {
-  position:relative; z-index:2;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  width:100%; height:100%; padding:clamp(24px,5vmin,64px); pointer-events:none;
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#000;
 }
-.word {
+
+canvas#bg{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+.container{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  padding:clamp(24px,5vmin,64px);
+  pointer-events:none;
+}
+
+.word{
   font-family:'Arial Black','Helvetica Neue',sans-serif;
-  font-weight:900; line-height:1; text-align:center;
-  letter-spacing:0.04em; user-select:none;
-  transition:color 0.5s, text-shadow 0.5s;
+  font-weight:900;
+  line-height:1;
+  text-align:center;
+  letter-spacing:.04em;
+  user-select:none;
+  transition:
+    color 1.2s ease,
+    text-shadow 1.2s ease,
+    filter 1.2s ease;
 }
-.word-kepo { font-size:clamp(14vw,22vmin,32vh); }
-.word-bgsd { font-size:clamp(14vw,22vmin,32vh); margin-top:clamp(4px,2vmin,20px); }
-body.t7 .word, body.t8 .word { font-family:'Georgia','Times New Roman',serif; letter-spacing:0.1em; }
 
-/* edit modal */
-.modal-overlay {
-  display:none; position:fixed; inset:0; z-index:200;
-  background:rgba(0,0,0,0.55); align-items:center; justify-content:center;
+.word-kepo{
+  font-size:clamp(14vw,22vmin,32vh);
+}
+
+.word-bgsd{
+  font-size:clamp(14vw,22vmin,32vh);
+  margin-top:clamp(4px,2vmin,20px);
+}
+
+body.t7 .word,
+body.t8 .word{
+  font-family:'Georgia','Times New Roman',serif;
+  letter-spacing:.1em;
+}
+
+/* modal */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:rgba(0,0,0,.55);
+  align-items:center;
+  justify-content:center;
   backdrop-filter:blur(6px);
 }
-.modal-overlay.open { display:flex; }
-.modal {
-  background:rgba(20,20,30,0.95); border:1px solid rgba(255,255,255,0.12);
-  border-radius:16px; padding:24px; width:min(320px,88vw);
-  display:flex; flex-direction:column; gap:12px;
+
+.modal-overlay.open{
+  display:flex;
 }
-.modal label { font-size:11px; letter-spacing:0.1em; color:rgba(255,255,255,0.4); text-transform:uppercase; }
-.modal input {
-  background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.15);
-  border-radius:8px; color:#fff; font-size:22px; font-weight:900;
-  letter-spacing:0.06em; padding:10px 14px; width:100%; outline:none;
+
+.modal{
+  background:rgba(20,20,30,.95);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  padding:24px;
+  width:min(320px,88vw);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.modal label{
+  font-size:11px;
+  letter-spacing:.1em;
+  color:rgba(255,255,255,.4);
+  text-transform:uppercase;
+}
+
+.modal input{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;
+  color:#fff;
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:.06em;
+  padding:10px 14px;
+  width:100%;
+  outline:none;
   font-family:'Arial Black','Helvetica Neue',sans-serif;
-  transition:border 0.2s;
+  transition:border .2s;
 }
-.modal input:focus { border-color:rgba(255,255,255,0.4); }
-.modal-btns { display:flex; gap:8px; margin-top:4px; }
-.modal-btns button {
-  flex:1; padding:10px; border-radius:8px; border:none; cursor:pointer;
-  font-size:13px; font-weight:600; transition:opacity 0.2s, transform 0.15s;
+
+.modal input:focus{
+  border-color:rgba(255,255,255,.4);
 }
-.modal-btns button:active { transform:scale(0.96); }
-.btn-ok { background:rgba(255,255,255,0.18); color:#fff; }
-.btn-cancel { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.5); }
-.btn-ok:hover { background:rgba(255,255,255,0.28); }
-.btn-cancel:hover { background:rgba(255,255,255,0.12); }
+
+.modal-btns{
+  display:flex;
+  gap:8px;
+  margin-top:4px;
+}
+
+.modal-btns button{
+  flex:1;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  transition:.2s;
+}
+
+.modal-btns button:active{
+  transform:scale(.96);
+}
+
+.btn-ok{
+  background:rgba(255,255,255,.18);
+  color:#fff;
+}
+
+.btn-cancel{
+  background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.5);
+}
 
 /* controls */
-.controls {
-  position:fixed; bottom:clamp(12px,3vmin,24px); right:clamp(12px,3vmin,24px);
-  display:flex; gap:8px; z-index:100;
+.controls{
+  position:fixed;
+  bottom:clamp(12px,3vmin,24px);
+  right:clamp(12px,3vmin,24px);
+  display:flex;
+  gap:8px;
+  z-index:100;
 }
-.btn {
-  width:36px; height:36px; border-radius:50%; border:none; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; font-size:14px;
-  opacity:0.55; transition:opacity 0.2s,transform 0.15s,background 0.4s,color 0.4s;
+
+.btn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  opacity:.55;
+  transition:
+    opacity .2s,
+    transform .15s,
+    background 1s ease,
+    color 1s ease;
   backdrop-filter:blur(6px);
 }
-.btn:hover { opacity:1; transform:scale(1.12); }
-.btn:active { transform:scale(0.94); }
-.btn.off { opacity:0.25; }
 
-/* theme word + btn colors */
-body.t0 .word{color:#e8e0ff} body.t0 .btn{background:rgba(255,255,255,0.1);color:#e8e0ff}
-body.t1 .word{color:#1a1200} body.t1 .btn{background:rgba(0,0,0,0.08);color:#1a1200}
-body.t2 .word{color:#00ffe0} body.t2 .btn{background:rgba(0,255,224,0.12);color:#00ffe0}
-body.t3 .word{color:#ff6eb4} body.t3 .btn{background:rgba(255,110,180,0.12);color:#ff6eb4}
-body.t4 .word{color:#4dff91} body.t4 .btn{background:rgba(77,255,145,0.12);color:#4dff91}
-body.t5 .word{color:#ff8c42} body.t5 .btn{background:rgba(255,140,66,0.12);color:#ff8c42}
-body.t6 .word{color:#fff0f5;text-shadow:0 0 30px rgba(255,120,200,0.8),0 0 60px rgba(180,80,255,0.5)}
-body.t6 .btn{background:rgba(255,200,230,0.15);color:#fff0f5}
-body.t7 .word{color:#ffe8f5;text-shadow:0 0 20px rgba(255,160,220,0.9),0 0 50px rgba(200,100,255,0.6),0 0 90px rgba(255,80,180,0.3)}
-body.t7 .btn{background:rgba(255,180,220,0.15);color:#ffe8f5}
-body.t8 .word{color:#fff8e0;text-shadow:0 0 25px rgba(255,200,80,0.9),0 0 55px rgba(255,140,0,0.5)}
-body.t8 .btn{background:rgba(255,220,100,0.15);color:#fff8e0}
+.btn:hover{
+  opacity:1;
+  transform:scale(1.12);
+}
 
-/* word animations */
-@keyframes floatA{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-18px) rotate(-1.5deg)}66%{transform:translateY(-8px) rotate(1deg)}}
-@keyframes floatB{0%,100%{transform:translateY(0) rotate(0deg)}40%{transform:translateY(-12px) rotate(1.2deg)}75%{transform:translateY(-22px) rotate(-0.8deg)}}
-@keyframes pulseA{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-@keyframes pulseB{0%,100%{transform:scale(1)}50%{transform:scale(0.96)}}
-@keyframes driftA{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
-@keyframes driftB{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
-@keyframes shakeA{0%,100%{transform:skewX(0)}15%{transform:skewX(-4deg)}45%{transform:skewX(4deg)}75%{transform:skewX(-2deg)}}
-@keyframes shakeB{0%,100%{transform:skewX(0)}20%{transform:skewX(3deg)}55%{transform:skewX(-3deg)}80%{transform:skewX(1.5deg)}}
-@keyframes bounceA{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-24px)}60%{transform:translateY(-10px)}}
-@keyframes bounceB{0%,20%,50%,80%,100%{transform:translateY(0)}35%{transform:translateY(-18px)}65%{transform:translateY(-6px)}}
-@keyframes glowPulse{0%,100%{text-shadow:0 0 30px rgba(255,120,200,0.8),0 0 60px rgba(180,80,255,0.5)}50%{text-shadow:0 0 60px rgba(255,120,200,1),0 0 100px rgba(180,80,255,0.9)}}
-@keyframes girlGlow{0%,100%{text-shadow:0 0 20px rgba(255,160,220,0.9),0 0 50px rgba(200,100,255,0.6)}50%{text-shadow:0 0 40px rgba(255,160,220,1),0 0 80px rgba(200,100,255,0.9),0 0 120px rgba(255,80,180,0.5)}}
-@keyframes sunGlow{0%,100%{text-shadow:0 0 25px rgba(255,200,80,0.9),0 0 55px rgba(255,140,0,0.5)}50%{text-shadow:0 0 50px rgba(255,220,100,1),0 0 90px rgba(255,160,0,0.8)}}
+.btn:active{
+  transform:scale(.94);
+}
 
-body.anim .word-kepo{animation:floatA 4s ease-in-out infinite}
-body.anim .word-bgsd{animation:floatB 5s ease-in-out infinite 0.4s}
-body.anim.t1 .word-kepo{animation:driftA 5s ease-in-out infinite}
-body.anim.t1 .word-bgsd{animation:driftB 4.5s ease-in-out infinite 0.4s}
-body.anim.t2 .word-kepo{animation:pulseA 2.5s ease-in-out infinite}
-body.anim.t2 .word-bgsd{animation:pulseB 2.8s ease-in-out infinite 0.3s}
-body.anim.t3 .word-kepo{animation:shakeA 3s ease-in-out infinite}
-body.anim.t3 .word-bgsd{animation:shakeB 3.5s ease-in-out infinite 0.5s}
-body.anim.t4 .word-kepo{animation:bounceA 2.2s ease infinite}
-body.anim.t4 .word-bgsd{animation:bounceB 2.4s ease infinite 0.25s}
-body.anim.t5 .word-kepo{animation:pulseA 2s ease-in-out infinite}
-body.anim.t5 .word-bgsd{animation:bounceB 2.3s ease infinite 0.2s}
-body.anim.t6 .word-kepo{animation:glowPulse 2s ease-in-out infinite,floatA 4s ease-in-out infinite}
-body.anim.t6 .word-bgsd{animation:glowPulse 2.5s ease-in-out infinite 0.3s,floatB 4.5s ease-in-out infinite 0.4s}
-body.anim.t7 .word-kepo{animation:girlGlow 1.8s ease-in-out infinite,floatA 3.5s ease-in-out infinite}
-body.anim.t7 .word-bgsd{animation:girlGlow 2.2s ease-in-out infinite 0.4s,floatB 4s ease-in-out infinite 0.5s}
-body.anim.t8 .word-kepo{animation:sunGlow 2.5s ease-in-out infinite,bounceA 3s ease infinite}
-body.anim.t8 .word-bgsd{animation:sunGlow 2.5s ease-in-out infinite 0.3s,bounceB 3.2s ease infinite 0.3s}
+.btn.off{
+  opacity:.25;
+}
+
+/* theme colors */
+body.t0 .word{color:#e8e0ff}
+body.t0 .btn{background:rgba(255,255,255,.1);color:#e8e0ff}
+
+body.t1 .word{color:#1a1200}
+body.t1 .btn{background:rgba(0,0,0,.08);color:#1a1200}
+
+body.t2 .word{color:#00ffe0}
+body.t2 .btn{background:rgba(0,255,224,.12);color:#00ffe0}
+
+body.t3 .word{color:#ff6eb4}
+body.t3 .btn{background:rgba(255,110,180,.12);color:#ff6eb4}
+
+body.t4 .word{color:#4dff91}
+body.t4 .btn{background:rgba(77,255,145,.12);color:#4dff91}
+
+body.t5 .word{color:#ff8c42}
+body.t5 .btn{background:rgba(255,140,66,.12);color:#ff8c42}
+
+body.t6 .word{
+  color:#fff0f5;
+  text-shadow:
+    0 0 30px rgba(255,120,200,.8),
+    0 0 60px rgba(180,80,255,.5);
+}
+
+body.t6 .btn{
+  background:rgba(255,200,230,.15);
+  color:#fff0f5;
+}
+
+body.t7 .word{
+  color:#ffe8f5;
+  text-shadow:
+    0 0 20px rgba(255,160,220,.9),
+    0 0 50px rgba(200,100,255,.6),
+    0 0 90px rgba(255,80,180,.3);
+}
+
+body.t7 .btn{
+  background:rgba(255,180,220,.15);
+  color:#ffe8f5;
+}
+
+body.t8 .word{
+  color:#fff8e0;
+  text-shadow:
+    0 0 25px rgba(255,200,80,.9),
+    0 0 55px rgba(255,140,0,.5);
+}
+
+body.t8 .btn{
+  background:rgba(255,220,100,.15);
+  color:#fff8e0;
+}
+
+/* animations */
+@keyframes floatA{
+  0%,100%{transform:translateY(0) rotate(0)}
+  33%{transform:translateY(-18px) rotate(-1.5deg)}
+  66%{transform:translateY(-8px) rotate(1deg)}
+}
+
+@keyframes floatB{
+  0%,100%{transform:translateY(0) rotate(0)}
+  40%{transform:translateY(-12px) rotate(1.2deg)}
+  75%{transform:translateY(-22px) rotate(-.8deg)}
+}
+
+body.anim .word-kepo{
+  animation:floatA 4s ease-in-out infinite;
+}
+
+body.anim .word-bgsd{
+  animation:floatB 5s ease-in-out infinite .4s;
+}
 </style>
 </head>
+
 <body class="t0 anim">
+
 <canvas id="bg"></canvas>
 
 <div class="container">
@@ -129,13 +278,14 @@ body.anim.t8 .word-bgsd{animation:sunGlow 2.5s ease-in-out infinite 0.3s,bounceB
   <div class="word word-bgsd" id="w2">BGSD</div>
 </div>
 
-<!-- edit text modal -->
 <div class="modal-overlay" id="modal">
   <div class="modal">
     <label>Line 1</label>
     <input id="inp1" maxlength="12" spellcheck="false" />
+
     <label>Line 2</label>
     <input id="inp2" maxlength="12" spellcheck="false" />
+
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">cancel</button>
       <button class="btn-ok" onclick="applyText()">apply</button>
@@ -144,384 +294,323 @@ body.anim.t8 .word-bgsd{animation:sunGlow 2.5s ease-in-out infinite 0.3s,bounceB
 </div>
 
 <div class="controls">
-  <button class="btn" id="editBtn"  title="Edit text"         onclick="openModal()">✎</button>
-  <button class="btn" id="autoBtn"  title="Auto-cycle themes" onclick="toggleAuto()">⟳</button>
-  <button class="btn" id="animBtn"  title="Toggle animations" onclick="toggleAnim()">✦</button>
-  <button class="btn" id="themeBtn" title="Next theme"        onclick="nextTheme()">◐</button>
+  <button class="btn" onclick="openModal()">✎</button>
+  <button class="btn" id="autoBtn" onclick="toggleAuto()">⟳</button>
+  <button class="btn" id="animBtn" onclick="toggleAnim()">✦</button>
+  <button class="btn" onclick="nextTheme()">◐</button>
 </div>
 
 <script>
-const canvas=document.getElementById('bg');
-const ctx=canvas.getContext('2d');
-let W,H,animOn=true,current=0,rafId,t2=0;
-let autoOn=false, autoTimer=null;
-const THEMES=9;
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
 
-/* theme configs — indices 0–8 */
-/* removed: cream(was 5), ocean(was 6) → now 7 themes become 0–6, then +girl+sun = 9 total */
-const T=[
-  {bg:'#0a0a0f', kind:'orbs',    colors:['#3a20a0','#1a0a5a','#0d0640']},          // 0 midnight
-  {bg:'#fff3c4', kind:'rays',    colors:['#ffd700','#ffaa00','#ff8800']},           // 1 solar
-  {bg:'#050510', kind:'grid',    colors:['#00ffe0','#00c8b0','#0066ff']},           // 2 neon
-  {bg:'#1a0010', kind:'hearts',  colors:['#ff1a6e','#ff6eb4','#cc0055']},          // 3 rose
-  {bg:'#071a0e', kind:'bubbles', colors:['#00ff66','#00cc44','#009933']},          // 4 forest
-  {bg:'#1a0500', kind:'streaks', colors:['#ff4400','#ff8800','#cc2200']},          // 5 sunset
-  {bg:'#0d0018', kind:'sakura',  colors:['#ff80c0','#ffaadd','#cc44aa','#ff55bb']}, // 6 sakura
-  {bg:'#0a0015', kind:'girl',    colors:['#ff55cc','#cc44ff','#ff88ee','#aa33ff']}, // 7 anime girl
-  {bg:'#0f0800', kind:'sun',     colors:['#ffcc00','#ff9900','#ffee44','#ff6600']}, // 8 sun spirit
+let W,H;
+let rafId;
+let t = 0;
+
+let current = 0;
+let previous = 0;
+
+let transition = 1;
+let transitionTarget = 1;
+
+let animOn = true;
+let autoOn = false;
+let autoTimer = null;
+
+const TRANSITION_SPEED = 0.025;
+
+const THEMES = [
+  {
+    bg:'#0a0a0f',
+    accent:'#8f6dff',
+    particles:'#6f44ff'
+  },
+  {
+    bg:'#fff3c4',
+    accent:'#ffb400',
+    particles:'#ff8800'
+  },
+  {
+    bg:'#050510',
+    accent:'#00ffe0',
+    particles:'#00d0ff'
+  },
+  {
+    bg:'#1a0010',
+    accent:'#ff4fa2',
+    particles:'#ff0088'
+  },
+  {
+    bg:'#071a0e',
+    accent:'#4dff91',
+    particles:'#00ff66'
+  },
+  {
+    bg:'#1a0500',
+    accent:'#ff8c42',
+    particles:'#ff4400'
+  },
+  {
+    bg:'#0d0018',
+    accent:'#ff88dd',
+    particles:'#d955ff'
+  },
+  {
+    bg:'#0a0015',
+    accent:'#ff77ee',
+    particles:'#aa33ff'
+  },
+  {
+    bg:'#120800',
+    accent:'#ffd54d',
+    particles:'#ff9900'
+  }
 ];
 
-let parts=[];
-function rand(a,b){return a+Math.random()*(b-a);}
-function pick(a){return a[Math.floor(Math.random()*a.length)];}
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;initParticles();}
-window.addEventListener('resize',resize);
+let particles = [];
 
-function makePart(t,init){
-  const p={color:pick(t.colors)};
-  switch(t.kind){
-    case 'orbs':
-      p.x=rand(0,W);p.y=rand(0,H);p.r=rand(50,180);p.alpha=rand(0.06,0.2);
-      p.vx=rand(-0.15,0.15);p.vy=rand(-0.1,0.1);
-      p.pulse=rand(0,Math.PI*2);p.pulseSpeed=rand(0.005,0.015);break;
-    case 'rays':
-      p.angle=rand(0,Math.PI*2);p.speed=rand(0.0003,0.0007);
-      p.len=rand(0.3,0.9);p.alpha=rand(0.06,0.18);p.w=rand(20,60);break;
-    case 'grid':
-      p.kind2=Math.random()>0.5?'h':'v';
-      p.pos=p.kind2==='h'?rand(0,H):rand(0,W);
-      p.speed=rand(0.2,0.8)*(Math.random()>0.5?1:-1);
-      p.alpha=rand(0.04,0.14);p.w=rand(1,2);break;
-    case 'hearts':
-      p.x=rand(0,W);p.y=init?rand(0,H):H+20;
-      p.size=rand(10,28);p.alpha=rand(0.2,0.7);
-      p.vy=rand(-0.4,-1.2);p.vx=rand(-0.3,0.3);
-      p.rot=rand(0,Math.PI*2);p.rotV=rand(-0.02,0.02);break;
-    case 'bubbles':
-      p.x=rand(0,W);p.y=init?rand(0,H):H+20;
-      p.r=rand(4,22);p.alpha=rand(0.1,0.4);
-      p.vy=rand(-0.3,-1);p.vx=rand(-0.2,0.2);break;
-    case 'streaks':
-      p.x=rand(-W*0.2,W*1.2);p.y=rand(-H*0.2,H*1.2);
-      p.len=rand(60,200);p.alpha=rand(0.06,0.18);
-      p.speed=rand(0.5,2);p.w2=rand(1,4);break;
-    case 'sakura':
-      p.x=rand(0,W);p.y=init?rand(0,H):-20;
-      p.size=rand(6,18);p.alpha=rand(0.35,0.85);
-      p.vy=rand(0.4,1.3);p.vx=rand(-0.5,0.5);
-      p.rot=rand(0,Math.PI*2);p.rotV=rand(-0.03,0.03);
-      p.sway=rand(0,Math.PI*2);p.swaySpeed=rand(0.01,0.03);break;
-    case 'girl':
-      // floating sparkle diamonds + magic circles
-      p.kind2=Math.random()<0.6?'diamond':'ring';
-      p.x=rand(0,W);p.y=init?rand(0,H):H+30;
-      p.size=p.kind2==='diamond'?rand(4,14):rand(15,40);
-      p.alpha=rand(0.2,0.8);
-      p.vy=rand(-0.3,-0.9);p.vx=rand(-0.3,0.3);
-      p.rot=rand(0,Math.PI*2);p.rotV=rand(-0.04,0.04);
-      p.pulse=rand(0,Math.PI*2);p.pulseSpeed=rand(0.02,0.06);break;
-    case 'sun':
-      // golden fireflies + light rays
-      p.kind2=Math.random()<0.7?'fly':'ray';
-      if(p.kind2==='fly'){
-        p.x=rand(0,W);p.y=init?rand(0,H):H+10;
-        p.r=rand(2,7);p.alpha=rand(0.3,0.9);
-        p.vy=rand(-0.5,-1.5);p.vx=rand(-0.4,0.4);
-        p.pulse=rand(0,Math.PI*2);p.pulseSpeed=rand(0.04,0.1);
-      } else {
-        p.angle=rand(0,Math.PI*2);p.speed=rand(0.0002,0.0005);
-        p.len=rand(0.2,0.7);p.alpha=rand(0.04,0.12);p.w=rand(15,50);
-      }
-      break;
-  }
-  return p;
+function rand(a,b){
+  return a + Math.random()*(b-a);
 }
+
+function lerp(a,b,n){
+  return a + (b-a)*n;
+}
+
+function hexToRgb(hex){
+  hex = hex.replace('#','');
+
+  if(hex.length===3){
+    hex = hex.split('').map(x=>x+x).join('');
+  }
+
+  const num = parseInt(hex,16);
+
+  return {
+    r:(num>>16)&255,
+    g:(num>>8)&255,
+    b:num&255
+  };
+}
+
+function mixColor(c1,c2,n){
+  const a = hexToRgb(c1);
+  const b = hexToRgb(c2);
+
+  return `rgb(
+    ${Math.round(lerp(a.r,b.r,n))},
+    ${Math.round(lerp(a.g,b.g,n))},
+    ${Math.round(lerp(a.b,b.b,n))}
+  )`;
+}
+
+function resize(){
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+
+  initParticles();
+}
+
+addEventListener('resize',resize);
 
 function initParticles(){
-  parts=[];
-  const t=T[current];
-  const n=Math.min(Math.floor(W*H/8000)+30,110);
-  for(let i=0;i<n;i++) parts.push(makePart(t,true));
+  particles = [];
+
+  for(let i=0;i<120;i++){
+    particles.push({
+      x:rand(0,W),
+      y:rand(0,H),
+      r:rand(1,5),
+      vx:rand(-0.3,0.3),
+      vy:rand(-0.3,0.3),
+      alpha:rand(.1,.8)
+    });
+  }
 }
 
-function drawHeart(x,y,s){
-  ctx.beginPath();ctx.moveTo(x,y+s*0.3);
-  ctx.bezierCurveTo(x,y,x-s*0.5,y,x-s*0.5,y+s*0.3);
-  ctx.bezierCurveTo(x-s*0.5,y+s*0.6,x,y+s*0.9,x,y+s*1.1);
-  ctx.bezierCurveTo(x,y+s*0.9,x+s*0.5,y+s*0.6,x+s*0.5,y+s*0.3);
-  ctx.bezierCurveTo(x+s*0.5,y,x,y,x,y+s*0.3);ctx.fill();
+function drawBackground(){
+  const prev = THEMES[previous];
+  const curr = THEMES[current];
+
+  const bg = mixColor(prev.bg,curr.bg,transition);
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  const glow = ctx.createRadialGradient(
+    W/2,H/2,0,
+    W/2,H/2,Math.max(W,H)*.7
+  );
+
+  glow.addColorStop(0,mixColor(prev.accent,curr.accent,transition));
+  glow.addColorStop(1,'transparent');
+
+  ctx.globalAlpha = .12;
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.globalAlpha = 1;
 }
-function drawDiamond(x,y,s,rot){
-  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-  ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*0.5,0);ctx.lineTo(0,s);ctx.lineTo(-s*0.5,0);ctx.closePath();ctx.fill();
-  ctx.restore();
+
+function drawParticles(){
+  const prev = THEMES[previous];
+  const curr = THEMES[current];
+
+  const col = mixColor(prev.particles,curr.particles,transition);
+
+  particles.forEach(p=>{
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if(p.x<0)p.x=W;
+    if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H;
+    if(p.y>H)p.y=0;
+
+    ctx.globalAlpha = p.alpha;
+
+    const g = ctx.createRadialGradient(
+      p.x,p.y,0,
+      p.x,p.y,p.r*6
+    );
+
+    g.addColorStop(0,col);
+    g.addColorStop(1,'transparent');
+
+    ctx.fillStyle = g;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r*6,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
 }
-function drawSakura(x,y,s,rot){
-  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-  for(let i=0;i<5;i++){
-    ctx.save();ctx.rotate((i/5)*Math.PI*2);
-    ctx.beginPath();ctx.ellipse(0,-s*0.5,s*0.28,s*0.5,0,0,Math.PI*2);ctx.fill();
-    ctx.restore();
-  }
-  ctx.restore();
+
+function updateTransition(){
+  transition += (transitionTarget - transition) * TRANSITION_SPEED;
 }
 
 function draw(){
-  if(!animOn){drawStatic();return;}
+  t += .01;
+
+  updateTransition();
+
   ctx.clearRect(0,0,W,H);
-  const t=T[current];
-  t2+=0.016;
-  ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
 
-  /* --- ORBS --- */
-  if(t.kind==='orbs'){
-    parts.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;p.pulse+=p.pulseSpeed;
-      if(p.x<-p.r*2)p.x=W+p.r;if(p.x>W+p.r*2)p.x=-p.r;
-      if(p.y<-p.r*2)p.y=H+p.r;if(p.y>H+p.r*2)p.y=-p.r;
-      const r2=p.r*(1+0.12*Math.sin(p.pulse));
-      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r2);
-      g.addColorStop(0,p.color+'cc');g.addColorStop(1,p.color+'00');
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r2,0,Math.PI*2);ctx.fill();
-    });
-    ctx.fillStyle='#ffffff';
-    for(let i=0;i<80;i++){
-      const sx=(i*137.5+t2*3)%W,sy=(i*97.3+Math.sin(i+t2*0.3)*20)%H;
-      ctx.globalAlpha=0.3+0.5*Math.sin(i*2.1+t2*1.5);ctx.fillRect(sx,sy,1.5,1.5);
-    }
-    ctx.globalAlpha=1;
-  }
-  /* --- RAYS --- */
-  else if(t.kind==='rays'){
-    ctx.save();ctx.translate(W/2,H/2);
-    parts.forEach(p=>{
-      p.angle+=p.speed;
-      ctx.save();ctx.rotate(p.angle);ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
-      const len=Math.max(W,H)*p.len;
-      ctx.beginPath();ctx.moveTo(-p.w/2,0);ctx.lineTo(p.w/2,0);
-      ctx.lineTo(p.w/4,len);ctx.lineTo(-p.w/4,len);ctx.closePath();ctx.fill();
-      ctx.restore();
-    });
-    ctx.restore();ctx.globalAlpha=1;
-    const sg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.min(W,H)*0.4);
-    sg.addColorStop(0,'rgba(255,248,208,0.55)');sg.addColorStop(1,'rgba(255,248,208,0)');
-    ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
-  }
-  /* --- GRID --- */
-  else if(t.kind==='grid'){
-    ctx.strokeStyle='#00ffe012';ctx.lineWidth=0.5;
-    for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    parts.forEach(p=>{
-      p.pos+=p.speed;
-      if(p.kind2==='h'){if(p.pos>H+50)p.pos=-50;if(p.pos<-50)p.pos=H+50;}
-      else{if(p.pos>W+50)p.pos=-50;if(p.pos<-50)p.pos=W+50;}
-      ctx.globalAlpha=p.alpha;ctx.strokeStyle=p.color;ctx.lineWidth=p.w;
-      ctx.beginPath();p.kind2==='h'?(ctx.moveTo(0,p.pos),ctx.lineTo(W,p.pos)):(ctx.moveTo(p.pos,0),ctx.lineTo(p.pos,H));ctx.stroke();
-    });ctx.globalAlpha=1;
-  }
-  /* --- HEARTS --- */
-  else if(t.kind==='hearts'){
-    parts.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rotV;
-      if(p.y<-40) Object.assign(p,makePart(t,false));
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-      ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;drawHeart(0,0,p.size);ctx.restore();
-    });
-    for(let i=0;i<30;i++){
-      const sx=(i*173+t2*20)%W,sy=(i*119+t2*15)%H;
-      ctx.fillStyle='#ffaacc';ctx.globalAlpha=0.4+0.5*Math.abs(Math.sin(i+t2*3));
-      ctx.fillRect(sx-1,sy,2,6);ctx.fillRect(sx-3,sy+2,6,2);
-    }ctx.globalAlpha=1;
-  }
-  /* --- BUBBLES --- */
-  else if(t.kind==='bubbles'){
-    parts.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;
-      if(p.y<-20) Object.assign(p,makePart(t,false));
-      ctx.globalAlpha=p.alpha*0.2;ctx.fillStyle=p.color;
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=p.alpha;ctx.strokeStyle=p.color;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.stroke();
-    });ctx.globalAlpha=1;
-  }
-  /* --- STREAKS --- */
-  else if(t.kind==='streaks'){
-    parts.forEach(p=>{
-      p.x-=p.speed;p.y-=p.speed*0.4;
-      if(p.x<-200||p.y<-200) Object.assign(p,makePart(t,false));
-      ctx.save();ctx.globalAlpha=p.alpha;
-      const gr=ctx.createLinearGradient(p.x,p.y,p.x+p.len,p.y+p.len*0.4);
-      gr.addColorStop(0,p.color+'ff');gr.addColorStop(1,p.color+'00');
-      ctx.strokeStyle=gr;ctx.lineWidth=p.w2;
-      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.len,p.y+p.len*0.4);ctx.stroke();ctx.restore();
-    });ctx.globalAlpha=1;
-  }
-  /* --- SAKURA --- */
-  else if(t.kind==='sakura'){
-    const mg=ctx.createRadialGradient(W*0.8,H*0.15,0,W*0.8,H*0.15,Math.min(W,H)*0.12);
-    mg.addColorStop(0,'rgba(255,240,250,0.18)');mg.addColorStop(0.5,'rgba(255,200,230,0.07)');mg.addColorStop(1,'rgba(255,200,230,0)');
-    ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='rgba(255,240,250,0.25)';
-    ctx.beginPath();ctx.arc(W*0.8,H*0.15,Math.min(W,H)*0.07,0,Math.PI*2);ctx.fill();
-    parts.forEach(p=>{
-      p.sway+=p.swaySpeed;p.x+=p.vx+Math.sin(p.sway)*0.5;p.y+=p.vy;p.rot+=p.rotV;
-      if(p.y>H+30) Object.assign(p,makePart(t,false));
-      ctx.save();ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;drawSakura(p.x,p.y,p.size,p.rot);ctx.restore();
-    });
-    const ssP=(t2*0.4)%1;
-    if(ssP<0.15){const idx=Math.floor(t2*0.4),sx=(idx*137)%W,sy=rand(0,H*0.35),pr=ssP/0.15;
-      ctx.globalAlpha=pr*(1-pr)*4*0.7;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+90*pr,sy+35*pr);ctx.stroke();}
-    ctx.globalAlpha=1;
-  }
-  /* --- ANIME GIRL --- */
-  else if(t.kind==='girl'){
-    // deep purple nebula bg layers
-    for(let i=0;i<3;i++){
-      const nx=W*(0.2+i*0.3),ny=H*(0.3+i*0.2);
-      const nr=Math.min(W,H)*(0.3+i*0.1)*(1+0.08*Math.sin(t2*0.4+i));
-      const ng=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
-      const cols=['rgba(180,40,255,0.09)','rgba(255,60,180,0.07)','rgba(100,20,200,0.08)'];
-      ng.addColorStop(0,cols[i]);ng.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=ng;ctx.fillRect(0,0,W,H);
-    }
-    // scan-line shimmer (fast horizontal light band)
-    const sl=(t2*0.6)%1;
-    const slg=ctx.createLinearGradient(0,H*(sl-0.05),0,H*(sl+0.05));
-    slg.addColorStop(0,'rgba(255,150,255,0)');slg.addColorStop(0.5,'rgba(255,150,255,0.07)');slg.addColorStop(1,'rgba(255,150,255,0)');
-    ctx.fillStyle=slg;ctx.fillRect(0,0,W,H);
-    // sparkles + rings
-    parts.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rotV;p.pulse+=p.pulseSpeed;
-      if(p.y<-50) Object.assign(p,makePart(t,false));
-      const sc=1+0.25*Math.sin(p.pulse);
-      ctx.save();ctx.globalAlpha=p.alpha*Math.abs(Math.sin(p.pulse));ctx.fillStyle=p.color;
-      if(p.kind2==='diamond'){
-        drawDiamond(p.x,p.y,p.size*sc,p.rot);
-        // inner glow
-        const dg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*sc*1.5);
-        dg.addColorStop(0,p.color+'66');dg.addColorStop(1,p.color+'00');
-        ctx.fillStyle=dg;ctx.beginPath();ctx.arc(p.x,p.y,p.size*sc*1.5,0,Math.PI*2);ctx.fill();
-      } else {
-        ctx.globalAlpha=p.alpha*0.35*Math.abs(Math.sin(p.pulse));
-        ctx.strokeStyle=p.color;ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.arc(p.x,p.y,p.size*sc,0,Math.PI*2);ctx.stroke();
-        ctx.beginPath();ctx.arc(p.x,p.y,p.size*sc*0.6,0,Math.PI*2);ctx.stroke();
-      }
-      ctx.restore();
-    });
-    // star field
-    for(let i=0;i<60;i++){
-      const sx=(i*173+t2*1.5)%W,sy=(i*131+Math.sin(i*0.7+t2*0.2)*15)%H;
-      const sa=0.2+0.6*Math.abs(Math.sin(i*1.9+t2*2.5));
-      ctx.fillStyle=i%3===0?'#ff88ee':'#cc88ff';ctx.globalAlpha=sa;ctx.fillRect(sx,sy,1.5,1.5);
-    }
-    // crescent moon
-    const mx=W*0.15,my=H*0.12,mr=Math.min(W,H)*0.06;
-    ctx.globalAlpha=0.35;ctx.fillStyle='#ffccee';
-    ctx.beginPath();ctx.arc(mx,my,mr,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#0a0015';ctx.globalAlpha=1;
-    ctx.beginPath();ctx.arc(mx+mr*0.38,my-mr*0.08,mr*0.82,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=1;
-  }
-  /* --- SUN SPIRIT --- */
-  else if(t.kind==='sun'){
-    // warm gradient atmosphere
-    const atm=ctx.createRadialGradient(W/2,H*0.4,0,W/2,H*0.4,Math.max(W,H)*0.7);
-    atm.addColorStop(0,'rgba(255,200,60,0.14)');atm.addColorStop(0.5,'rgba(255,120,0,0.06)');atm.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=atm;ctx.fillRect(0,0,W,H);
-    // rotating sun rays (background)
-    ctx.save();ctx.translate(W/2,H*0.42);ctx.rotate(t2*0.08);
-    for(let i=0;i<16;i++){
-      ctx.save();ctx.rotate((i/16)*Math.PI*2);ctx.globalAlpha=0.05+0.03*Math.sin(t2*1.2+i);
-      ctx.fillStyle='#ffcc44';
-      ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.lineTo(4,Math.max(W,H)*0.6);ctx.lineTo(-4,Math.max(W,H)*0.6);ctx.closePath();ctx.fill();
-      ctx.restore();
-    }
-    ctx.restore();ctx.globalAlpha=1;
-    // fireflies + rays
-    parts.forEach(p=>{
-      if(p.kind2==='fly'){
-        p.x+=p.vx;p.y+=p.vy;p.pulse+=p.pulseSpeed;
-        if(p.y<-20) Object.assign(p,makePart(t,false));
-        const pa=p.alpha*Math.abs(Math.sin(p.pulse));
-        const fg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);
-        fg.addColorStop(0,p.color+'ff');fg.addColorStop(0.4,p.color+'aa');fg.addColorStop(1,p.color+'00');
-        ctx.fillStyle=fg;ctx.globalAlpha=pa;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
-      } else {
-        p.angle+=p.speed;
-        ctx.save();ctx.translate(W/2,H*0.42);ctx.rotate(p.angle);ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
-        const len=Math.max(W,H)*p.len;
-        ctx.beginPath();ctx.moveTo(-p.w/2,0);ctx.lineTo(p.w/2,0);ctx.lineTo(p.w/4,len);ctx.lineTo(-p.w/4,len);ctx.closePath();ctx.fill();
-        ctx.restore();
-      }
-    });
-    ctx.globalAlpha=1;
-    // sun core
-    const sg2=ctx.createRadialGradient(W/2,H*0.42,0,W/2,H*0.42,Math.min(W,H)*0.08*(1+0.1*Math.sin(t2*2)));
-    sg2.addColorStop(0,'rgba(255,240,180,0.5)');sg2.addColorStop(0.5,'rgba(255,180,40,0.2)');sg2.addColorStop(1,'rgba(255,120,0,0)');
-    ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H);
-    // ember sparks falling
-    for(let i=0;i<25;i++){
-      const ex=(i*213+t2*18)%W,ey=(i*97+t2*25)%H;
-      ctx.fillStyle='#ffaa22';ctx.globalAlpha=0.3+0.5*Math.abs(Math.sin(i*1.7+t2*4));ctx.fillRect(ex,ey,2,2);
-    }
-    ctx.globalAlpha=1;
-  }
+  drawBackground();
+  drawParticles();
 
-  rafId=requestAnimationFrame(draw);
+  rafId = requestAnimationFrame(draw);
 }
 
-function drawStatic(){
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle=T[current].bg;ctx.fillRect(0,0,W,H);
-}
-
-/* --- controls --- */
 function nextTheme(){
-  document.body.classList.remove('t'+current);
-  current=(current+1)%THEMES;
+
+  if(transition < .98) return;
+
+  previous = current;
+  current = (current + 1) % THEMES;
+
+  transition = 0;
+  transitionTarget = 1;
+
+  document.body.className =
+    document.body.className.replace(/t\d/g,'');
+
   document.body.classList.add('t'+current);
-  initParticles();
-  if(!animOn)drawStatic();
+
+  if(animOn){
+    document.body.classList.add('anim');
+  }
 }
+
 function toggleAnim(){
-  animOn=!animOn;
+
+  animOn = !animOn;
+
   document.body.classList.toggle('anim',animOn);
-  document.getElementById('animBtn').classList.toggle('off',!animOn);
-  if(animOn){draw();}else{cancelAnimationFrame(rafId);drawStatic();}
+
+  document
+    .getElementById('animBtn')
+    .classList.toggle('off',!animOn);
 }
+
 function toggleAuto(){
-  autoOn=!autoOn;
-  document.getElementById('autoBtn').classList.toggle('off',!autoOn);
-  if(autoOn){autoTimer=setInterval(nextTheme,10000);}
-  else{clearInterval(autoTimer);autoTimer=null;}
+
+  autoOn = !autoOn;
+
+  document
+    .getElementById('autoBtn')
+    .classList.toggle('off',!autoOn);
+
+  clearInterval(autoTimer);
+
+  if(autoOn){
+
+    autoTimer = setInterval(()=>{
+      nextTheme();
+    },8000);
+
+  }else{
+
+    autoTimer = null;
+  }
 }
+
 function openModal(){
-  document.getElementById('inp1').value=document.getElementById('w1').textContent;
-  document.getElementById('inp2').value=document.getElementById('w2').textContent;
-  document.getElementById('modal').classList.add('open');
-  document.getElementById('inp1').focus();
+
+  inp1.value = w1.textContent;
+  inp2.value = w2.textContent;
+
+  modal.classList.add('open');
+
+  inp1.focus();
 }
-function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function closeModal(){
+  modal.classList.remove('open');
+}
+
 function applyText(){
-  const v1=document.getElementById('inp1').value.trim();
-  const v2=document.getElementById('inp2').value.trim();
-  if(v1) document.getElementById('w1').textContent=v1.toUpperCase();
-  if(v2) document.getElementById('w2').textContent=v2.toUpperCase();
+
+  const v1 = inp1.value.trim();
+  const v2 = inp2.value.trim();
+
+  if(v1) w1.textContent = v1.toUpperCase();
+  if(v2) w2.textContent = v2.toUpperCase();
+
   closeModal();
 }
-document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
-document.addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&document.getElementById('modal').classList.contains('open'))applyText();
-  if(e.key==='Escape')closeModal();
+
+modal.addEventListener('click',e=>{
+  if(e.target===modal){
+    closeModal();
+  }
+});
+
+document.addEventListener('keydown',e=>{
+
+  if(
+    e.key==='Enter' &&
+    modal.classList.contains('open')
+  ){
+    applyText();
+  }
+
+  if(e.key==='Escape'){
+    closeModal();
+  }
 });
 
 resize();
-document.body.classList.add('anim');
 draw();
+
+/* auto-start */
+toggleAuto();
 </script>
+
 </body>
 </html>
